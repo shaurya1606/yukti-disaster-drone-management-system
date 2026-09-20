@@ -14,18 +14,19 @@ FastAPI-based mission dashboard for simulated disaster response. It streams a ca
 ## Quick start
 
 ```bash
-python -m venv .venv
-.\.venv\Scripts\activate
-pip install -r requirements.txt
+py -3.12 -m venv ..\venv-yolo
+..\venv-yolo\Scripts\Activate.ps1
+python -m pip install -r Mission-Control\requirements.txt
 
-# place your YOLO weights (e.g., best.pt) at the repo root or update config
-python run.py
-# open http://localhost:8000
+python Mission-Control\run.py
+# open http://127.0.0.1:8000
 ```
+
+From the repository root, run `..\venv-yolo\Scripts\python.exe scripts\demo_detection.py` for the real CPU YOLO offline prototype. It uses `demo\images\sarion_demo.jpg` and writes stable artifacts to `demo-output`. See the root [SETUP.md](../SETUP.md) and [SHOWCASE.md](../SHOWCASE.md) for the verified workflow.
 
 ## Configuration
 
-- Model path: set in [app/core/config.py](app/core/config.py#L4-L15) (`MODEL_PATH`, default `best.pt`).
+- Model path: `Mission-Control\best.pt`, resolved from [app/core/config.py](app/core/config.py).
 - Camera source: defaults to webcam index 0. Change at [app/services/detector.py](app/services/detector.py#L69) via `VideoStreamer(source=...)` or call `streamer.set_source()` in code.
 - Map defaults: center coordinates defined in [app/core/config.py](app/core/config.py#L7-L14).
 - Database: SQLite file `mission_control.db` created automatically. Engine is defined in [app/core/database.py](app/core/database.py#L4-L17).

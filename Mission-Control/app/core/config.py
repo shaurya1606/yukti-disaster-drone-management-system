@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 
 class Settings:
     PROJECT_NAME: str = "Disaster Management Mission Control"
@@ -15,6 +15,10 @@ class Settings:
     DEFAULT_LON: float = 77.2090
     
     # Model
-    MODEL_PATH: str = "best.pt"  # Assumes model is in root or accessible
+    APP_ROOT: Path = Path(__file__).resolve().parents[2]
+    MODEL_PATH: str = str(APP_ROOT / "best.pt")
+    STATIC_DIR: str = str(APP_ROOT / "app" / "static")
+    TEMPLATE_DIR: str = str(APP_ROOT / "app" / "templates")
+    DATABASE_PATH: str = str(APP_ROOT / "mission_control.db")
 
 settings = Settings()

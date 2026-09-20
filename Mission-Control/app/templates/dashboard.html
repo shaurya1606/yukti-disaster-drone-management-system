@@ -1,277 +1,29 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<div class="grid grid-cols-12 gap-4 p-4 w-full h-full">
-    
-    <!-- Left Column: Video & Controls -->
-    <div class="col-span-4 flex flex-col gap-4">
-        <!-- Video Feed -->
-        <div class="glass-panel rounded-lg p-1 flex-1 relative overflow-hidden flex flex-col group">
-            <div class="absolute top-2 left-2 bg-black/50 px-2 py-1 rounded text-xs font-mono text-red-400 flex items-center gap-2 z-10">
-                <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div> LIVE FEED - SCOUT 01
-            </div>
-            
-            <!-- HUD Overlay -->
-            <div class="absolute inset-0 pointer-events-none z-20 p-4 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div class="flex justify-between items-start">
-                    <div class="font-mono text-xs text-green-400 bg-black/50 p-1 rounded">
-                        CAM: EO/IR<br>
-                        ZOOM: 1.0x
-                    </div>
-                    <div class="font-mono text-xs text-green-400 bg-black/50 p-1 rounded text-right">
-                        REC: ON<br>
-                        STRG: 64GB
-                    </div>
-                </div>
-                <div class="flex justify-center items-center">
-                    <div class="w-8 h-8 border border-green-400/50 rounded-full flex items-center justify-center">
-                        <div class="w-1 h-1 bg-green-400 rounded-full"></div>
-                    </div>
-                </div>
-                <div class="flex justify-between items-end">
-                    <div class="font-mono text-xs text-green-400 bg-black/50 p-1 rounded">
-                        LAT: <span id="hud-lat">28.6139</span><br>
-                        LON: <span id="hud-lon">77.2090</span>
-                    </div>
-                    <div class="font-mono text-xs text-green-400 bg-black/50 p-1 rounded text-right">
-                        ALT: <span id="hud-alt">10</span>m<br>
-                        SPD: <span id="hud-spd">5</span>m/s
-                    </div>
-                </div>
-            </div>
-
-            <img src="/api/video_feed" class="w-full h-full object-cover bg-black rounded" alt="Video Feed Unavailable">
-        </div>
-
-        <!-- Mission Controls -->
-        <div class="glass-panel rounded-lg p-4 h-1/3">
-            <h2 class="text-sm font-bold text-slate-400 mb-4 uppercase tracking-wider">Mission Commands</h2>
-            <div class="grid grid-cols-2 gap-3">
-                <button onclick="startScan()" class="bg-blue-600 hover:bg-blue-500 text-white py-3 px-4 rounded font-bold flex items-center justify-center gap-2 transition">
-                    <i data-lucide="scan-line"></i> START SCAN
-                </button>
-                <button onclick="stopScan()" class="bg-slate-700 hover:bg-slate-600 text-white py-3 px-4 rounded font-bold flex items-center justify-center gap-2 transition">
-                    <i data-lucide="octagon-pause"></i> STOP
-                </button>
-                <button onclick="deployDelivery()" class="bg-emerald-600 hover:bg-emerald-500 text-white py-3 px-4 rounded font-bold flex items-center justify-center gap-2 col-span-2 transition">
-                    <i data-lucide="package-check"></i> DEPLOY DELIVERY DRONE
-                </button>
-                <button class="bg-amber-600 hover:bg-amber-500 text-white py-2 px-4 rounded font-bold flex items-center justify-center gap-2 col-span-2 transition text-sm">
-                    <i data-lucide="megaphone"></i> BROADCAST MESSAGE
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Middle Column: Map -->
-    <div class="col-span-5 glass-panel rounded-lg p-1 relative">
-        <div id="map" class="w-full h-full rounded bg-slate-800"></div>
-        <div class="absolute bottom-4 left-4 bg-slate-900/90 p-3 rounded border border-slate-700 text-xs font-mono">
-            <div class="mb-1 text-slate-400">MAP OVERLAY</div>
-            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span> SCOUT DRONE</div>
-            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> DELIVERY DRONE</div>
-            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span> SURVIVOR</div>
-        </div>
-    </div>
-
-    <!-- Right Column: Telemetry & Status -->
-    <div class="col-span-3 flex flex-col gap-4">
-        <!-- Scout Status -->
-        <div class="glass-panel rounded-lg p-4">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-blue-400">SCOUT DRONE</h3>
-                <span id="scout-mode" class="text-xs bg-blue-900 text-blue-200 px-2 py-1 rounded">IDLE</span>
-            </div>
-            <div class="space-y-3 font-mono text-sm">
-                <div class="flex justify-between"><span>BATTERY</span> <span id="scout-bat" class="text-green-400">100%</span></div>
-                <div class="flex justify-between"><span>ALTITUDE</span> <span id="scout-alt">0m</span></div>
-                <div class="flex justify-between"><span>SPEED</span> <span id="scout-spd">0m/s</span></div>
-                <div class="border-t border-slate-700 pt-2 mt-2">
-                    <div class="text-xs text-slate-500">CURRENT TASK</div>
-                    <div id="scout-task" class="text-white truncate">Ready</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Delivery Status -->
-        <div class="glass-panel rounded-lg p-4">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-emerald-400">DELIVERY DRONE</h3>
-                <span id="delivery-mode" class="text-xs bg-emerald-900 text-emerald-200 px-2 py-1 rounded">IDLE</span>
-            </div>
-            <div class="space-y-3 font-mono text-sm">
-                <div class="flex justify-between"><span>BATTERY</span> <span id="delivery-bat" class="text-green-400">100%</span></div>
-                <div class="flex justify-between"><span>PAYLOAD</span> <span class="text-white">1/1</span></div>
-                <div class="border-t border-slate-700 pt-2 mt-2">
-                    <div class="text-xs text-slate-500">CURRENT TASK</div>
-                    <div id="delivery-task" class="text-white truncate">Ready</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Survivors List -->
-        <div class="glass-panel rounded-lg p-4 flex-1 overflow-hidden flex flex-col">
-            <h3 class="font-bold text-red-400 mb-2 flex justify-between">
-                SURVIVORS DETECTED
-                <span id="survivor-count" class="bg-red-900 text-red-200 px-2 rounded text-xs flex items-center">0</span>
-            </h3>
-            <div id="survivor-list" class="overflow-y-auto flex-1 space-y-2 pr-1">
-                <!-- Items injected via JS -->
-                <div class="text-center text-slate-600 text-sm mt-10">No survivors detected yet.</div>
-            </div>
-        </div>
-        
-        <!-- Mission Logs -->
-        <div class="glass-panel rounded-lg p-4 h-48 overflow-hidden flex flex-col">
-            <h3 class="font-bold text-slate-400 mb-2 text-xs uppercase">Mission Logs</h3>
-            <div id="mission-logs" class="overflow-y-auto flex-1 font-mono text-xs space-y-1 text-slate-300">
-                <!-- Logs injected via JS -->
-            </div>
-        </div>
+<div class="dashboard-shell">
+    <section class="hero-strip"><div><p class="eyebrow">Mission control / offline prototype</p><h2>SARION response dashboard</h2><p class="muted">Real YOLO detection feeding a simulated search, route, and relief mission.</p></div><div class="status-stack"><span class="status-dot"></span><span id="system-status">SYSTEM ONLINE</span><span class="sim-badge">SIMULATED / OFFLINE PROTOTYPE</span></div></section>
+    <section class="status-grid"><div class="status-card"><span>Backend</span><strong id="backend-status">Checking</strong></div><div class="status-card"><span>Database</span><strong id="database-status">SQLite online</strong></div><div class="status-card"><span>YOLO model</span><strong id="model-status">Ready</strong></div><div class="status-card"><span>Survivors</span><strong id="survivor-count">0</strong></div></section>
+    <div class="dashboard-grid">
+        <section class="panel detection-panel"><div class="panel-heading"><div><p class="eyebrow">01 / Detection</p><h3>Find survivors</h3></div><span id="detection-state" class="state-pill">Awaiting image</span></div><div class="upload-box"><input id="detection-file" type="file" accept="image/*"><label for="detection-file"><span class="upload-icon">+</span><strong>Choose a sample image</strong><small>Runs the existing best.pt model on CPU</small></label><button id="run-detection" class="primary-button" type="button">Run YOLO detection</button></div><div class="image-results"><div><span class="media-label">Input</span><img id="input-preview" alt="Selected detection input"></div><div><span class="media-label">Annotated result</span><img id="annotated-preview" alt="Annotated detection result"></div></div><div id="detection-summary" class="result-summary">Select an image to begin the offline detection demo.</div></section>
+        <section class="panel map-panel"><div class="panel-heading"><div><p class="eyebrow">02 / Situation map</p><h3>Search sector</h3></div><span class="state-pill">SIMULATED LOCATION</span></div><div id="map"></div><div class="map-key"><span><i class="key-dot scout"></i>Scout</span><span><i class="key-dot delivery"></i>Delivery</span><span><i class="key-dot survivor"></i>Survivor</span></div></section>
+        <section class="panel drone-panel"><div class="panel-heading"><div><p class="eyebrow">03 / Fleet</p><h3>Drone status</h3></div></div><div class="drone-card"><div class="drone-title"><strong id="scout-id">SCOUT-01</strong><span id="scout-mode" class="state-pill">IDLE</span></div><div class="metric-row"><span>Battery</span><b id="scout-bat">100%</b></div><div class="metric-row"><span>Altitude</span><b id="scout-alt">0 m</b></div><p id="scout-task">Ready for scan</p></div><div class="drone-card"><div class="drone-title"><strong id="delivery-id">DELIVERY-01</strong><span id="delivery-mode" class="state-pill">IDLE</span></div><div class="metric-row"><span>Battery</span><b id="delivery-bat">100%</b></div><div class="metric-row"><span>Position</span><b id="delivery-position">28.6139, 77.2090</b></div><p id="delivery-task">Awaiting route</p></div><div class="button-row"><button id="start-scan" class="primary-button" type="button">Start scan</button><button id="stop-scan" class="secondary-button" type="button">Stop</button></div></section>
+        <section class="panel survivor-panel"><div class="panel-heading"><div><p class="eyebrow">04 / Targets</p><h3>Survivors detected</h3></div><span id="target-status" class="state-pill">No targets</span></div><div id="survivor-list" class="target-list"><p class="empty-state">Run detection to create a target.</p></div></section>
+        <section class="panel camera-panel"><div class="panel-heading"><div><p class="eyebrow">05 / Camera</p><h3>Scout camera feed</h3></div><span class="state-pill">LIVE / SIMULATED</span></div><div class="camera-frame"><img src="/api/video_feed" alt="Scout camera feed"></div><p class="camera-note">Start scan to read the configured camera and run live YOLO detection. Without a camera, the feed shows the system idle state.</p></section>
+        <section class="panel mission-panel"><div class="panel-heading"><div><p class="eyebrow">06 / Mission</p><h3>Route and delivery</h3></div><span id="mission-state" class="state-pill">Standby</span></div><div class="mission-flow"><span>Detection</span><b>→</b><span>Assignment</span><b>→</b><span>A* route</span><b>→</b><span>Simulation</span></div><div class="mission-detail"><span>Route</span><strong id="route-value">No route generated</strong></div><div class="mission-detail"><span>Mission</span><strong id="mission-value">Waiting for survivor targets</strong></div><button id="deploy-delivery" class="primary-button" type="button">Deploy simulated delivery</button><a id="video-link" class="video-link" target="_blank" rel="noreferrer" hidden>Open generated simulation video</a></section>
+        <section class="panel logs-panel"><div class="panel-heading"><div><p class="eyebrow">07 / Activity</p><h3>Mission log</h3></div></div><div id="mission-logs" class="logs-list"><p class="empty-state">No events yet.</p></div></section>
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    // Map Init
-    const map = L.map('map').setView([28.6139, 77.2090], 18);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-    }).addTo(map);
-    
-    // Add Sector A Polygon (Mock 30 hectares area)
-    const sectorA = L.polygon([
-        [28.6150, 77.2080],
-        [28.6150, 77.2100],
-        [28.6130, 77.2100],
-        [28.6130, 77.2080]
-    ], {
-        color: 'blue',
-        fillColor: '#3b82f6',
-        fillOpacity: 0.1,
-        weight: 1,
-        dashArray: '5, 5'
-    }).addTo(map);
-    sectorA.bindPopup("Sector A - Search Area");
-
-    // Drone Trails
-    const scoutTrail = L.polyline([], {color: 'blue', weight: 2, opacity: 0.5}).addTo(map);
-    const deliveryTrail = L.polyline([], {color: 'emerald', weight: 2, opacity: 0.5}).addTo(map);
-
-    // Icons
-    const scoutIcon = L.divIcon({className: 'bg-blue-500 w-4 h-4 rounded-full border-2 border-white shadow-lg'});
-    const deliveryIcon = L.divIcon({className: 'bg-emerald-500 w-4 h-4 rounded-full border-2 border-white shadow-lg'});
-    const survivorIcon = L.divIcon({className: 'bg-red-500 w-3 h-3 rounded-full animate-pulse'});
-
-    let scoutMarker = L.marker([28.6139, 77.2090], {icon: scoutIcon}).addTo(map);
-    let deliveryMarker = L.marker([28.6139, 77.2090], {icon: deliveryIcon}).addTo(map);
-    let survivorMarkers = {};
-
-    // API Calls
-    async function startScan() {
-        await fetch('/api/mission/start_scan', {method: 'POST'});
-    }
-
-    async function stopScan() {
-        await fetch('/api/mission/stop_scan', {method: 'POST'});
-    }
-
-    async function deployDelivery() {
-        await fetch('/api/mission/deploy_delivery', {method: 'POST'});
-    }
-
-    // Polling for updates
-    setInterval(async () => {
-        try {
-            const res = await fetch('/api/status');
-            const data = await res.json();
-            updateDashboard(data);
-            
-            // Fetch logs separately
-            const logRes = await fetch('/api/logs');
-            const logs = await logRes.json();
-            updateLogs(logs);
-        } catch (e) {
-            console.error("Status fetch failed", e);
-        }
-    }, 1000);
-
-    function updateDashboard(data) {
-        // Update Scout
-        document.getElementById('scout-mode').innerText = data.scout.mode;
-        document.getElementById('scout-bat').innerText = data.scout.battery.toFixed(1) + '%';
-        document.getElementById('scout-task').innerText = data.scout.current_task;
-        scoutMarker.setLatLng([data.scout.lat, data.scout.lon]);
-        scoutTrail.addLatLng([data.scout.lat, data.scout.lon]);
-        
-        // Update HUD
-        document.getElementById('hud-lat').innerText = data.scout.lat.toFixed(4);
-        document.getElementById('hud-lon').innerText = data.scout.lon.toFixed(4);
-        document.getElementById('hud-alt').innerText = data.scout.altitude.toFixed(1);
-        document.getElementById('hud-spd').innerText = data.scout.speed.toFixed(1);
-
-        // Update Delivery
-        document.getElementById('delivery-mode').innerText = data.delivery.mode;
-        document.getElementById('delivery-bat').innerText = data.delivery.battery.toFixed(1) + '%';
-        document.getElementById('delivery-task').innerText = data.delivery.current_task;
-        deliveryMarker.setLatLng([data.delivery.lat, data.delivery.lon]);
-        deliveryTrail.addLatLng([data.delivery.lat, data.delivery.lon]);
-
-        // Update Survivors
-        document.getElementById('survivor-count').innerText = data.survivors.length;
-        const list = document.getElementById('survivor-list');
-        
-        if (data.survivors.length === 0) {
-            list.innerHTML = '<div class="text-center text-slate-600 text-sm mt-10">No survivors detected yet.</div>';
-        } else {
-            // Simple diffing could be better, but full rebuild is fine for small N
-            list.innerHTML = ''; 
-            data.survivors.forEach(s => {
-                // Add marker if new
-                if (!survivorMarkers[s.id]) {
-                    survivorMarkers[s.id] = L.marker([s.lat, s.lon], {icon: survivorIcon}).addTo(map)
-                        .bindPopup(`Survivor #${s.id} <br> Conf: ${(s.confidence*100).toFixed(0)}%`);
-                }
-
-                // Add list item
-                const item = document.createElement('div');
-                item.className = 'bg-slate-800/50 p-2 rounded border-l-2 border-red-500 text-xs flex gap-2';
-                
-                let imgHtml = '';
-                if (s.image_path) {
-                    imgHtml = `<img src="${s.image_path}" class="w-12 h-12 object-cover rounded border border-slate-600" onclick="window.open('${s.image_path}', '_blank')">`;
-                } else {
-                    imgHtml = `<div class="w-12 h-12 bg-slate-700 rounded flex items-center justify-center text-slate-500"><i data-lucide="user"></i></div>`;
-                }
-
-                item.innerHTML = `
-                    ${imgHtml}
-                    <div class="flex-1">
-                        <div class="flex justify-between font-bold text-slate-300">
-                            <span>ID: #${s.id}</span>
-                            <span>${(s.confidence*100).toFixed(0)}%</span>
-                        </div>
-                        <div class="text-slate-500 font-mono mt-1">${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</div>
-                        <div class="text-right text-emerald-400 mt-1">${s.status}</div>
-                    </div>
-                `;
-                list.appendChild(item);
-                lucide.createIcons(); // Refresh icons
-            });
-        }
-    }
-    
-    function updateLogs(logs) {
-        const container = document.getElementById('mission-logs');
-        container.innerHTML = logs.map(log => `
-            <div class="flex gap-2">
-                <span class="text-slate-500">[${new Date(log.timestamp).toLocaleTimeString()}]</span>
-                <span class="${log.level === 'ERROR' ? 'text-red-400' : (log.level === 'SUCCESS' ? 'text-green-400' : 'text-blue-300')}">${log.message}</span>
-            </div>
-        `).join('');
-    }
+const map = L.map('map', {zoomControl: false}).setView([28.6139, 77.2090], 16); L.control.zoom({position: 'bottomright'}).addTo(map); L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {attribution: '&copy; OpenStreetMap &copy; CARTO'}).addTo(map); L.polygon([[28.6150,77.2080],[28.6150,77.2100],[28.6130,77.2100],[28.6130,77.2080]], {color:'#e9b949',fillColor:'#e9b949',fillOpacity:.08,weight:1}).addTo(map).bindPopup('Sector A / simulated search area');
+const scoutMarker=L.circleMarker([28.6139,77.2090],{radius:7,color:'#70d6ff',fillColor:'#70d6ff',fillOpacity:1}).addTo(map), deliveryMarker=L.circleMarker([28.6139,77.2090],{radius:7,color:'#8be28b',fillColor:'#8be28b',fillOpacity:1}).addTo(map), survivorMarkers={}, routeLine=L.polyline([],{color:'#e9b949',weight:3,dashArray:'7 7'}).addTo(map); const $=id=>document.getElementById(id), setText=(id,value)=>$(id).textContent=value;
+function updateMap(data){scoutMarker.setLatLng([data.scout.lat,data.scout.lon]);deliveryMarker.setLatLng([data.delivery.lat,data.delivery.lon]);data.survivors.forEach(s=>{if(!survivorMarkers[s.id])survivorMarkers[s.id]=L.circleMarker([s.lat,s.lon],{radius:6,color:'#ff6b6b',fillColor:'#ff6b6b',fillOpacity:1}).addTo(map).bindPopup(`Survivor #${s.id} / ${(s.confidence*100).toFixed(0)}%`);});}
+function updateStatus(data){setText('survivor-count',data.survivors.length);setText('scout-mode',data.scout.mode);setText('scout-bat',`${data.scout.battery.toFixed(1)}%`);setText('scout-alt',`${data.scout.altitude.toFixed(1)} m`);setText('scout-task',data.scout.current_task);setText('delivery-mode',data.delivery.mode);setText('delivery-bat',`${data.delivery.battery.toFixed(1)}%`);setText('delivery-position',`${data.delivery.lat.toFixed(4)}, ${data.delivery.lon.toFixed(4)}`);setText('delivery-task',data.delivery.current_task);$('target-status').textContent=data.survivors.length?`${data.survivors.length} active`:'No targets';$('survivor-list').innerHTML=data.survivors.length?data.survivors.map(s=>`<div class="target-row"><strong>#${s.id}</strong><span>${(s.confidence*100).toFixed(0)}% confidence</span><small>${s.lat.toFixed(5)}, ${s.lon.toFixed(5)} / ${s.status}</small></div>`).join(''):'<p class="empty-state">Run detection to create a target.</p>';updateMap(data);}
+async function refresh(){try{const [health,status,logs]=await Promise.all([fetch('/health'),fetch('/api/status'),fetch('/api/logs')]);const h=await health.json();updateStatus(await status.json());$('backend-status').textContent=h.status==='ok'?'Online':'Degraded';$('model-status').textContent=h.model_loaded?'Loaded':'Weights ready';$('mission-logs').innerHTML=(await logs.json()).map(l=>`<div><span>${new Date(l.timestamp).toLocaleTimeString()}</span>${l.message}</div>`).join('')||'<p class="empty-state">No events yet.</p>';}catch(e){setText('backend-status','Offline');setText('system-status','SYSTEM OFFLINE');}}
+async function post(path){await fetch(path,{method:'POST'});await refresh();}$('start-scan').onclick=()=>post('/api/mission/start_scan');$('stop-scan').onclick=()=>post('/api/mission/stop_scan');$('deploy-delivery').onclick=async()=>{const d=await(await fetch('/api/mission/deploy_delivery',{method:'POST'})).json();setText('route-value',d.path?d.path.join(' → '):d.status);setText('mission-value',d.status);setText('mission-state',d.path?'Deployed':'Standby');await refresh();};
+$('detection-file').onchange=e=>{const file=e.target.files[0];if(file)$('input-preview').src=URL.createObjectURL(file);};$('run-detection').onclick=async()=>{const file=$('detection-file').files[0];if(!file)return setText('detection-summary','Choose an image first.');setText('detection-state','Running');const body=new FormData();body.append('file',file);body.append('single_drone_mode','true');const r=await fetch('/api/simulation/run',{method:'POST',body});const d=await r.json();if(!r.ok)return setText('detection-summary',d.detail||'Detection failed.');$('annotated-preview').src=d.annotated_image_url;setText('detection-state','Complete');setText('detection-summary',`${d.survivors_count} survivors detected / ${d.detections.length} objects / inference complete`);setText('route-value',d.route.join(' → '));setText('mission-value','Detection recorded; simulation video ready');$('video-link').href=d.video_url;$('video-link').hidden=false;await refresh();};refresh();setInterval(refresh,2500);
 </script>
 {% endblock %}

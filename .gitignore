@@ -1,2 +1,15 @@
 .venv
 peolpe-counting-1/
+venv/
+__pycache__/
+*.py[cod]
+Mission-Control/mission_control.db
+Mission-Control/app/static/captures/
+Mission-Control/app/static/simulations/*/simulation.mp4
+Mission-Control/app/static/simulations/*/annotated.jpg
+demo-output/
+demo-output/*
+venv-ml/
+venv-yolo/
+/user_settings.json
+

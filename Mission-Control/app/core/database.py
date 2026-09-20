@@ -1,8 +1,7 @@
 from sqlmodel import SQLModel, create_engine, Session
 from app.core.config import settings
 
-sqlite_file_name = "mission_control.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
+sqlite_url = f"sqlite:///{settings.DATABASE_PATH.replace(chr(92), '/') }"
 
 connect_args = {"check_same_thread": False}
 engine = create_engine(sqlite_url, echo=False, connect_args=connect_args)

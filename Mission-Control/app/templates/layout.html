@@ -15,9 +15,61 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
         body {
-            background-color: #0f172a;
-            color: #e2e8f0;
+            background: #101416;
+            color: #e5e7df;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
         }
+        .dashboard-shell { width: 100%; overflow: auto; padding: 28px 34px 44px; background: radial-gradient(circle at 85% 0%, rgba(233,185,73,.09), transparent 28%), #101416; }
+        .hero-strip, .status-grid, .dashboard-grid { max-width: 1480px; margin: 0 auto; }
+        .hero-strip { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding-bottom:24px; border-bottom:1px solid #2d3637; }
+        .hero-strip h2 { margin:4px 0 6px; font-size:clamp(1.7rem, 3vw, 3rem); letter-spacing:-.03em; color:#fffdf2; }
+        .muted, .panel small, .empty-state { color:#899697; }
+        .eyebrow { margin:0; color:#e9b949; font:600 .68rem/1.2 monospace; letter-spacing:.16em; text-transform:uppercase; }
+        .status-stack { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; font:600 .72rem monospace; color:#8be28b; }
+        .status-dot { width:8px; height:8px; border-radius:50%; background:#8be28b; box-shadow:0 0 14px #8be28b; }
+        .sim-badge, .state-pill { display:inline-flex; align-items:center; border:1px solid #465354; border-radius:999px; padding:5px 9px; color:#bdc8bd; background:#192021; font:600 .64rem monospace; text-transform:uppercase; letter-spacing:.06em; }
+        .status-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:18px 0; }
+        .status-card, .panel { border:1px solid #2d3637; background:rgba(25,32,33,.86); box-shadow:0 18px 50px rgba(0,0,0,.12); }
+        .status-card { padding:14px 16px; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+        .status-card span { color:#899697; font: .7rem monospace; text-transform:uppercase; }
+        .status-card strong { color:#f4f1df; font-size:.9rem; }
+        .dashboard-grid { display:grid; grid-template-columns:1.2fr 1fr .8fr; gap:14px; }
+        .panel { padding:18px; min-width:0; }
+        .panel-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
+        .panel-heading h3 { margin:4px 0 0; color:#fffdf2; font-size:1.08rem; }
+        .detection-panel { grid-column:span 2; }
+        .map-panel { grid-column:span 2; grid-row:span 2; }
+        .drone-panel { grid-column:3; }
+        .survivor-panel { grid-column:1; }
+        .camera-panel { grid-column:2; }
+        .mission-panel { grid-column:3; }
+        .logs-panel { grid-column:1 / -1; }
+        .upload-box { display:flex; align-items:center; gap:14px; padding:14px; border:1px dashed #536262; background:#151b1c; }
+        .upload-box input { display:none; }
+        .upload-box label { flex:1; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+        .upload-box label strong { color:#f4f1df; font-size:.86rem; }
+        .upload-icon { width:26px; height:26px; display:grid; place-items:center; border:1px solid #e9b949; color:#e9b949; font-size:1.4rem; line-height:1; }
+        .primary-button, .secondary-button { border:0; padding:11px 14px; cursor:pointer; font:700 .72rem monospace; text-transform:uppercase; letter-spacing:.05em; }
+        .primary-button { background:#e9b949; color:#161b1b; }
+        .primary-button:hover { background:#f5cf70; }
+        .secondary-button { border:1px solid #465354; color:#e5e7df; background:#202829; }
+        .image-results { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+        .image-results > div { min-width:0; background:#111617; min-height:150px; }
+        .media-label { display:block; padding:8px 10px; color:#899697; font: .65rem monospace; text-transform:uppercase; }
+        .image-results img { width:100%; height:190px; object-fit:contain; display:block; }
+        .result-summary { margin-top:12px; padding:10px; color:#bdc8bd; background:#151b1c; font: .75rem monospace; }
+        #map { min-height:430px; background:#151b1c; }
+        .map-key { display:flex; gap:16px; margin-top:12px; color:#aab5b0; font: .68rem monospace; text-transform:uppercase; }
+        .map-key span { display:flex; align-items:center; gap:6px; }
+        .key-dot { width:8px; height:8px; display:inline-block; border-radius:50%; }.scout{background:#70d6ff}.delivery{background:#8be28b}.survivor{background:#ff6b6b}
+        .drone-card { padding:13px 0; border-top:1px solid #2d3637; }.drone-title, .metric-row, .mission-detail { display:flex; justify-content:space-between; gap:12px; align-items:center; }.drone-title strong { color:#f4f1df; font: .85rem monospace; }.metric-row { margin-top:12px; color:#899697; font-size:.77rem; }.metric-row b { color:#d8dfd1; font: .76rem monospace; }.drone-card p { margin:12px 0 0; color:#aab5b0; font: .73rem monospace; }
+        .button-row { display:flex; gap:8px; margin-top:14px; }.button-row button { flex:1; }
+        .target-list { display:flex; flex-direction:column; gap:8px; max-height:250px; overflow:auto; }.target-row { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:10px; border-left:2px solid #ff6b6b; background:#151b1c; font: .72rem monospace; }.target-row strong{color:#f4f1df}.target-row span{color:#e9b949}.target-row small{grid-column:2 / -1;color:#899697}
+        .mission-flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; color:#e9b949; font: .68rem monospace; text-transform:uppercase; }.mission-flow span { padding:6px 7px; background:#151b1c; }.mission-flow b{color:#667475}.mission-detail{padding:12px 0;border-bottom:1px solid #2d3637;color:#899697;font:.7rem monospace}.mission-detail strong{color:#e5e7df;text-align:right}.mission-panel .primary-button{width:100%;margin-top:14px}.video-link{display:block;margin-top:12px;color:#70d6ff;font:.72rem monospace;text-decoration:underline}
+        .logs-list { max-height:130px; overflow:auto; font:.72rem monospace; }.logs-list div { padding:7px 0; border-bottom:1px solid #252d2e; color:#c5cec3; }.logs-list span{color:#697776;margin-right:12px}
+        .camera-frame { min-height:220px; background:#0b0f10; border:1px solid #2d3637; overflow:hidden; }.camera-frame img { display:block; width:100%; height:220px; object-fit:cover; }.camera-note { margin:10px 0 0; color:#899697; font:.68rem/1.4 monospace; }
+        @media (max-width: 1050px) { .dashboard-grid { grid-template-columns:1fr 1fr; }.detection-panel,.map-panel,.drone-panel,.survivor-panel,.mission-panel,.logs-panel{grid-column:auto;grid-row:auto}.drone-panel{grid-column:span 2}.status-grid{grid-template-columns:repeat(2,1fr)} }
+        @media (max-width: 680px) { .dashboard-shell{padding:18px 14px 30px}.hero-strip{align-items:flex-start;flex-direction:column}.status-stack{justify-content:flex-start}.dashboard-grid{display:flex;flex-direction:column}.status-grid{gap:8px}.status-card{display:block}.status-card strong{display:block;margin-top:6px}.upload-box{align-items:stretch;flex-direction:column}.image-results{grid-template-columns:1fr}#map{min-height:320px} }
     </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
@@ -28,7 +80,7 @@
             </div>
             <div class="flex flex-col">
                 <h1 class="text-2xl font-black tracking-widest text-white font-sans">SARION</h1>
-                <span class="text-[0.6rem] text-blue-400 font-mono tracking-widest uppercase leading-none">Autonomous Response</span>
+                <span class="text-[0.6rem] text-blue-400 font-mono tracking-widest uppercase leading-none">Simulated Response</span>
             </div>
         </a>
         <div class="flex gap-4 text-sm items-center">

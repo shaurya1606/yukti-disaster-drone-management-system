@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 import os
-from ultralytics import YOLO
 from app.core.config import settings
 from app.services.mission.coordinator import coordinator
 import threading
@@ -9,7 +8,8 @@ import time
 
 class VideoStreamer:
     def __init__(self, source=0):
-        self.model = YOLO(settings.MODEL_PATH)
+        self.model = None
+        self.model_error = None
         self.source = source
         self.cap = None
         self.lock = threading.Lock()
@@ -18,6 +18,19 @@ class VideoStreamer:
         self.latest_raw_frame = None
         self.thread = None
         self.read_thread = None
+
+    def _load_model(self):
+        if self.model is not None:
+            return True
+        try:
+            from ultralytics import YOLO
+            self.model = YOLO(settings.MODEL_PATH)
+            self.model_error = None
+            return True
+        except Exception as exc:
+            self.model_error = str(exc)
+            print(f"YOLO model unavailable: {exc}")
+            return False
         
     def set_source(self, source):
         if self.source == source:
@@ -71,6 +84,10 @@ class VideoStreamer:
             time.sleep(0.005)
 
     def _process_loop(self):
+        if not self._load_model():
+            self.running = False
+            return
+
         while self.running:
             frame = None
             with self.lock:
@@ -107,10 +124,10 @@ class VideoStreamer:
                         filename = f"survivor_{timestamp}.jpg"
                         
                         # Ensure directory exists
-                        save_dir = "app/static/captures"
+                        save_dir = os.path.join(settings.STATIC_DIR, "captures")
                         os.makedirs(save_dir, exist_ok=True)
                         
-                        filepath = f"{save_dir}/{filename}"
+                        filepath = os.path.join(save_dir, filename)
                         cv2.imwrite(filepath, crop)
                         
                         # Add to state

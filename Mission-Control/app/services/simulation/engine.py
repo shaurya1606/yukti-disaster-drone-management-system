@@ -3,17 +3,28 @@ import numpy as np
 import os
 import uuid
 import time
-from ultralytics import YOLO
 from app.services.simulation.pathfinding import astar_search
 from app.core.config import settings
 
 class SimulationEngine:
     def __init__(self, upload_dir="app/static/simulations"):
-        self.upload_dir = upload_dir
-        self.model = YOLO(settings.MODEL_PATH) # Reuse the main model
-        os.makedirs(upload_dir, exist_ok=True)
+        self.upload_dir = upload_dir if os.path.isabs(upload_dir) else os.path.join(settings.APP_ROOT, upload_dir)
+        self.model = None
+        self.model_error = None
+        os.makedirs(self.upload_dir, exist_ok=True)
+
+    def _load_model(self):
+        if self.model is not None:
+            return
+        try:
+            from ultralytics import YOLO
+            self.model = YOLO(settings.MODEL_PATH)
+        except Exception as exc:
+            self.model_error = str(exc)
+            raise RuntimeError(f"YOLO detection is unavailable: {exc}") from exc
 
     def run_simulation(self, image_path: str, single_drone_mode: bool = False) -> dict:
+        self._load_model()
         job_id = str(uuid.uuid4())
         job_dir = os.path.join(self.upload_dir, job_id)
         os.makedirs(job_dir, exist_ok=True)
@@ -28,9 +39,16 @@ class SimulationEngine:
         # 2. Detect Humans (Ground Truth)
         results = self.model(original_img)
         survivors = []
+        detections = []
         for box in results[0].boxes:
+            x1, y1, x2, y2 = map(int, box.xyxy[0])
+            detections.append({
+                "class_id": int(box.cls[0]),
+                "class_name": self.model.names[int(box.cls[0])],
+                "confidence": float(box.conf[0]),
+                "box": [x1, y1, x2, y2],
+            })
             if int(box.cls[0]) == 0: # Person
-                x1, y1, x2, y2 = map(int, box.xyxy[0])
                 cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
                 survivors.append({
                     "pos": (cx, cy),
@@ -321,6 +339,9 @@ class SimulationEngine:
             print("Error: No frames generated during simulation.")
             raise ValueError("Simulation failed to generate any frames.")
 
+        annotated_path = os.path.join(job_dir, "annotated.jpg")
+        cv2.imwrite(annotated_path, results[0].plot())
+
         # 5. Generate Video
         # Try using avc1 (H.264) which is browser friendly
         video_filename = "simulation.mp4"
@@ -347,6 +368,9 @@ class SimulationEngine:
         return {
             "job_id": job_id,
             "survivors_count": survivor_count,
+            "detections": detections,
+            "image_size": {"width": w, "height": h},
+            "annotated_image_url": f"/static/simulations/{job_id}/annotated.jpg",
             "video_url": f"/static/simulations/{job_id}/{video_filename}"
         }
 
